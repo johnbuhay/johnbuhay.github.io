@@ -1,0 +1,67 @@
+---
+const base = import.meta.env.BASE_URL;
+import Layout from "../../Layout.astro";
+import { posts } from "../../data";
+---
+
+<Layout title="Blog" slug="blog">
+  <h1>Blog</h1>
+  <select aria-label="Filter posts">
+    <option value="">All posts</option>
+    {["category", "series"].map((key) => (
+      <optgroup label={key}>
+        {[...new Set(posts.map((p) => p[key]))].map((v) => (
+          <option value={key + ":" + v}>{v}</option>
+        ))}
+      </optgroup>
+    ))}
+  </select>
+  {posts.map((p) => (
+    <a
+      class="row"
+      data-series={p.series}
+      data-category={p.category}
+      href={base + "blog/" + p.slug + "/"}
+    >
+      <div>
+        <small>
+          {p.category} / {p.date}
+        </small>
+        <strong>{p.title}</strong>
+        {p.description}
+      </div>
+      →
+    </a>
+  ))}
+  <button id="prev">← Previous</button> <button id="next">Next →</button>
+  <script>
+    const filter = document.querySelector("select")!,
+      prev = document.querySelector<HTMLButtonElement>("#prev")!,
+      next = document.querySelector<HTMLButtonElement>("#next")!;
+    let page = 0;
+    function render() {
+      let count = 0;
+      document.querySelectorAll<HTMLElement>(".row").forEach((a) => {
+        const [key, value] = filter.value.split(":");
+        a.hidden =
+          (!!key && a.dataset[key] !== value) ||
+          Math.floor(count++ / 2) !== page;
+      });
+      prev.disabled = !page;
+      next.disabled = (page + 1) * 2 >= count;
+    }
+    filter.onchange = () => {
+      page = 0;
+      render();
+    };
+    prev.onclick = () => {
+      page--;
+      render();
+    };
+    next.onclick = () => {
+      page++;
+      render();
+    };
+    render();
+  </script>
+</Layout>

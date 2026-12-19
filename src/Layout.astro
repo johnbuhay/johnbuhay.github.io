@@ -1,0 +1,97 @@
+---
+const base = import.meta.env.BASE_URL;
+import "@fontsource/audiowide";
+import "@fontsource-variable/montserrat";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
+import "./style.css";
+import { github } from "./data";
+const {
+  title = "John Buhay",
+  description = "Staff Site Reliability Engineer building developer platforms and reliable cloud infrastructure.",
+  slug = "home",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title} · {slug==='home'?'Staff Site Reliability Engineer':'John Buhay'}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta
+      property="og:image"
+      content={new URL(base + "og/" + slug + ".png", Astro.site)}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.theme || "dark";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href={base}>
+        <i></i>johnbuhay
+      </a>
+      <nav>
+        {[
+          ["Home", base],
+          ["Projects", base + "projects/"],
+          ["Blog", base + "blog/"],
+          ["About", base + "about/"],
+        ].map(([name, url]) => (
+          <a
+            href={url}
+            aria-current={
+              (
+                url === base
+                  ? Astro.url.pathname === base
+                  : Astro.url.pathname.startsWith(url)
+              )
+                ? "page"
+                : undefined
+            }
+          >
+            {name}
+          </a>
+        ))}
+      </nav>
+      <button id="theme" aria-label="Toggle light and dark mode">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <circle cx="12" cy="12" r="4" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <path transform={"rotate(" + i * 45 + " 12 12)"} d="M12 1v4" />
+          ))}
+        </svg>
+      </button>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      © {new Date().getFullYear()} John Buhay<a href={github}>GitHub ↗</a>
+    </footer>
+    <script>
+      document.querySelector("#theme")!.addEventListener("click", () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        try {
+          localStorage.theme = root.dataset.theme;
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

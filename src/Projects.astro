@@ -1,0 +1,33 @@
+---
+import { projects } from "./data";
+---
+
+{projects.slice(0, Astro.props.limit).map(([name, desc, tag, url], i) => (
+  <a class="row" href={url}>
+    <svg
+      width="52"
+      height="52"
+      viewBox="0 0 52 52"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path
+        d={
+          [
+            "M24 12L11 19V33L24 40L37 33V19ZM11 19L24 26L37 19M24 26V40M18 16L31 23",
+            "M10 16H24L28 20H42V37H10ZM16 26L21 30L16 34M24 34H33",
+            "M9 26H17L22 13L29 39L35 26H43",
+            "M26 12V26M12 35V26H40V35M26 26V35M20 9H32V17H20Z",
+          ][i]
+        }
+      />
+    </svg>
+    <div>
+      <strong>{name}</strong>
+      {desc}
+    </div>
+    <small>{tag}</small>↗
+  </a>
+))}

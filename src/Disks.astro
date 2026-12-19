@@ -1,0 +1,150 @@
+<svg viewBox="0 0 440 320" aria-hidden="true" class="disks">
+  <defs>
+    <linearGradient id="metal" x2="1" y2=".18">
+      {["gray", "gainsboro", "white", "silver", "darkgray", "gainsboro"].map(
+        (color, i) => (
+          <stop offset={i / 5} stop-color={color} />
+        ),
+      )}
+    </linearGradient>
+    <linearGradient id="plastic" x2=".35" y2="1">
+      <stop stop-color="rgb(63 63 74)" />
+      <stop offset="1" stop-color="rgb(25 25 32)" />
+    </linearGradient>
+    <filter id="depth" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="1" dy="7" stdDeviation="6" flood-opacity=".65" />
+    </filter>
+  </defs>
+  <g transform="translate(152 26) rotate(8 129 129)" filter="url(#depth)">
+    <path
+      d="M0 0H258V59H249V76H258V258H0Z M157 129A28 28 0 1 0 101 129A28 28 0 1 0 157 129"
+      fill-rule="evenodd"
+      fill="url(#plastic)"
+      stroke="gray"
+    />
+    <path
+      d="M5 2V253H253V80M253 55V4H8"
+      fill="none"
+      stroke="black"
+      opacity=".55"
+    />
+    <circle cx="129" cy="129" r="43" fill="black" stroke="dimgray" />
+    <circle
+      cx="129"
+      cy="129"
+      r="31"
+      fill="none"
+      stroke="rgb(88 80 77)"
+      stroke-width="9"
+    />
+    <circle cx="129" cy="129" r="26" fill="rgb(13 13 15)" stroke="gray" />
+    <circle cx="181" cy="117" r="6" fill="black" stroke="dimgray" />
+    <rect
+      x="116"
+      y="181"
+      width="26"
+      height="66"
+      rx="13"
+      fill="rgb(37 29 27)"
+      stroke="black"
+      stroke-width="3"
+    />
+    <path d="M124 192V235M133 192V235" stroke="dimgray" opacity=".4" />
+    <rect x="17" y="12" width="224" height="63" rx="3" fill="ivory" />
+    <text x="29" y="35" font-size="16" font-weight="700">
+      JOHN BUHAY
+    </text>
+    <path d="M29 41H180M29 55H180" stroke="gray" />
+    <rect x="189" y="19" width="43" height="39" rx="3" />
+    <text
+      x="210"
+      y="50"
+      font-size="32"
+      font-weight="700"
+      text-anchor="middle"
+      fill="var(--accent-pink)"
+    >
+      S
+    </text>
+    {["teal", "purple", "pink"].map((c, j) => (
+      <rect
+        x={17 + j * 75}
+        y="64"
+        width="75"
+        height="10"
+        fill={"var(--accent-" + c + ")"}
+      />
+    ))}
+  </g>
+  <g
+    transform="translate(23 119) rotate(-11 86 88) scale(.8)"
+    filter="url(#depth)"
+  >
+    <path
+      d="M6 0H197L216 19V215Q216 221 210 221H6Q0 221 0 215V6Q0 0 6 0"
+      fill="black"
+      stroke="dimgray"
+      transform="translate(0 4)"
+    />
+    <path
+      d="M6 0H197L216 19V215Q216 221 210 221H6Q0 221 0 215V6Q0 0 6 0"
+      fill="url(#plastic)"
+      stroke="gray"
+    />
+    <path
+      d="M33 0V76Q33 81 38 81H178Q183 81 183 76V0"
+      fill="rgb(18 18 22)"
+      stroke="dimgray"
+    />
+    <path
+      d="M65 0H181V75Q181 79 177 79H69Q65 79 65 75Z M139 10V68H163V10Z"
+      fill-rule="evenodd"
+      fill="url(#metal)"
+      stroke="gray"
+    />
+    <text x="76" y="65" font-size="12" font-weight="700" fill="dimgray">
+      1.44 MB
+    </text>
+    <path d="M10 22L17 12L24 22Z" fill="silver" />
+    <text x="187" y="44" fill="silver" font-size="13" font-weight="700">
+      HD
+    </text>
+    <rect x="23" y="94" width="170" height="127" rx="4" fill="black" />
+    <rect x="26" y="97" width="164" height="123" rx="3" fill="ivory" />
+    <rect x="137" y="105" width="44" height="44" fill="black" rx="3" />
+    <text
+      x="159"
+      y="139"
+      text-anchor="middle"
+      font-weight="700"
+      font-size="34"
+      fill="var(--accent-teal)"
+    >
+      A
+    </text>
+    <text x="35" y="124" font-weight="700" font-size="14">
+      JOHN BUHAY
+    </text>
+    <path d="M35 130H129M35 148H129M35 166H181M35 184H181" stroke="darkgray" />
+    {["teal", "purple", "pink"].map((color, j) => (
+      <rect
+        x="26"
+        y={193 + j * 9}
+        width="164"
+        height="9"
+        fill={"var(--accent-" + color + ")"}
+      />
+    ))}
+    {[6, 198].map((x) => (
+      <rect
+        x={x}
+        y="198"
+        width="12"
+        height="14"
+        rx="1"
+        fill="black"
+        stroke="dimgray"
+      />
+    ))}
+  </g>
+</svg>

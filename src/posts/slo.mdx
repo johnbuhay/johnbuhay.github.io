@@ -1,0 +1,15 @@
+---
+title: Counting failed requests twice
+category: SRE
+series: Production readiness
+date: "2026-12-18"
+description: How retries can distort a reliability measure.
+---
+
+## Choose the boundary
+
+Imagine 100 requests. Five need a second attempt and all five succeed. The backend records five failures in 105 attempts. The caller sees 100 successes, provided the retries finish before the deadline.
+
+## Keep both views
+
+Measure the caller’s outcome at the edge. Track attempts separately at the backend so rising retry volume stays visible even when the success rate looks healthy.

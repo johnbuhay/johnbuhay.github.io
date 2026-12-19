@@ -1,0 +1,167 @@
+---
+import Layout from "../Layout.astro";
+import { experience, development, location, email } from "../resume";
+---
+
+<Layout
+  title="About"
+  slug="about"
+  description="John Buhay’s engineering work at WeWork and WeightWatchers, technical skills and professional development."
+>
+  <div class="profile">
+    <small>{location.city}</small>
+    <h1>About me</h1>
+    <p>
+      I’m John Buhay, a Staff Site Reliability Engineer. I build tools that help
+      engineers ship software and understand how it behaves in production. My
+      work spans e-commerce at WeightWatchers and developer infrastructure at
+      WeWork.
+    </p>
+    <div class="links">
+      <a href={"mailto:" + email}>{email}</a>
+      <a href="https://www.linkedin.com/in/johnbuhay">LinkedIn ↗</a>
+    </div>
+    <h2 id="experience">Experience</h2>
+    <ol class="timeline">
+      {experience.map((job) => (
+        <li>
+          <small>{job.dates}</small>
+          <div>
+            <h3>{job.title}</h3>
+            <div class="team">
+              {job.company} · {job.team}
+            </div>
+            <p>{job.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <h2 id="professional-development">Professional Development</h2>
+    <ul class="learning">
+      {development.map(([dates, topic, detail]) => (
+        <li>
+          <small>{dates}</small>
+          <div>
+            <b>{topic}</b> · {detail}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <h2 id="skills">Skills</h2>
+    <dl>
+      <dt>Reliability engineering</dt>
+      <dd>
+        Capacity planning, troubleshooting, service objectives and incident
+        response
+      </dd>
+      <dt>Developer platforms</dt>
+      <dd>Kubernetes, Amazon EKS, Docker, Terraform, Ansible and CI/CD</dd>
+      <dt>Observability</dt>
+      <dd>Prometheus, Grafana, OpenTelemetry and log analysis</dd>
+      <dt>Software development</dt>
+      <dd>Go, Python, JavaScript, .NET, Agile and Scrum</dd>
+    </dl>
+  </div>
+</Layout>
+<style>
+  .profile {
+    max-width: 880px;
+    margin: 72px auto;
+    color: var(--text-secondary);
+  }
+  h1,
+  h2,
+  h3,
+  b,
+  dt {
+    color: var(--text-primary);
+  }
+  h1 {
+    margin: 10px 0 24px;
+  }
+  .profile > p {
+    max-width: 710px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    color: var(--accent-teal);
+    font-weight: 600;
+  }
+  ol,
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 16px;
+  }
+  .timeline li {
+    position: relative;
+    padding: 0 0 36px 28px;
+    border-left: 1px solid var(--border-strong);
+  }
+  .timeline li:last-child {
+    border-color: transparent;
+    padding-bottom: 0;
+  }
+  .timeline li:before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 5px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-teal);
+    background: var(--bg-canvas);
+  }
+  .timeline li:first-child:before {
+    background: var(--accent-pink);
+    border-color: var(--accent-pink);
+  }
+  h3 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+  .team {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  li p {
+    margin: 10px 0 0;
+    max-width: none;
+    font-size: 16px;
+  }
+  li small {
+    padding-top: 4px;
+  }
+  .learning li {
+    padding: 16px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 4px 0 18px;
+  }
+  @media (max-width: 700px) {
+    li {
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .profile {
+      margin: 40px auto;
+    }
+    h2 {
+      font-size: clamp(19px, 5.5vw, 24px);
+    }
+  }
+</style>

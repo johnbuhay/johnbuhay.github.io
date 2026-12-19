@@ -1,0 +1,45 @@
+---
+const base = import.meta.env.BASE_URL;
+import Layout from "../Layout.astro";
+import Disks from "../Disks.astro";
+import Projects from "../Projects.astro";
+import { posts } from "../data";
+---
+
+<Layout>
+  <section>
+    <div>
+      <small>STAFF SITE RELIABILITY ENGINEER</small>
+      <h1>
+        John Buhay<span>.</span>
+      </h1>
+      <p>
+        I build developer platforms and keep Kubernetes workloads reliable. My
+        work spans infrastructure, observability, and developer experience.
+      </p>
+      <a class="cta" href={base + "projects/"}>
+        View projects →
+      </a>
+      <a class="cta alt" href={base + "about/#experience"}>
+        Experience →
+      </a>
+    </div>
+    <Disks />
+  </section>
+  <h2>
+    Selected projects<a href={base + "projects/"}>All projects →</a>
+  </h2>
+  <Projects limit={3} />
+  <h2>
+    Latest writing<a href={base + "blog/"}>All posts →</a>
+  </h2>
+  {posts.slice(0, 2).map((p) => (
+    <a class="row" href={base + "blog/" + p.slug + "/"}>
+      <div>
+        <strong>{p.title}</strong>
+        {p.description}
+      </div>
+      →
+    </a>
+  ))}
+</Layout>

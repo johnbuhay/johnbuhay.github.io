@@ -1,0 +1,15 @@
+---
+title: Reading a CoreDNS latency spike
+category: SRE
+series: Kubernetes notes
+date: "2026-12-17"
+description: Separate local lookups from forwarded traffic.
+---
+
+## Split the traffic
+
+A cluster service name and a public hostname can take different paths through CoreDNS. Compare their lookup times from the same pod before blaming an upstream resolver.
+
+## Check the cache
+
+Compare cache hits with forwarded request volume over the same interval. A burst of cold lookups can raise overall latency even when upstream response times stay flat.

@@ -1,0 +1,27 @@
+---
+const base = import.meta.env.BASE_URL;
+import Layout from "../../Layout.astro";
+import { posts } from "../../data";
+export function getStaticPaths() {
+  return posts.map((p) => ({ params: { slug: p.slug } }));
+}
+const post = posts.find((p) => p.slug === Astro.params.slug);
+const { Content, getHeadings } = post.module;
+---
+
+<Layout {...post}>
+  <article>
+    <small>
+      {post.series} / {post.date}
+    </small>
+    <h1>{post.title}</h1>
+    <aside>
+      On this page
+      {getHeadings().map((h: any) => (
+        <a href={"#" + h.slug}>{h.text}</a>
+      ))}
+    </aside>
+    <Content />
+    <a href={base + "blog/"}>← All posts</a>
+  </article>
+</Layout>
