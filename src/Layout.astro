@@ -39,10 +39,12 @@ const {
       <a class="brand" href={base}>
         <i></i>johnbuhay
       </a>
-      <nav>
+      <nav aria-label="Primary">
         {[
           ["Home", base],
           ["Projects", base + "projects/"],
+          ["Skills", "https://johnbuhay.github.io/skills/"],
+          ["Charts", "https://johnbuhay.github.io/charts/"],
           ["Blog", base + "blog/"],
           ["About", base + "about/"],
         ].map(([name, url]) => (

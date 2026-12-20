@@ -85,7 +85,7 @@ i {
   margin: 0 22px 0 4px;
 }
 nav {
-  gap: 32px;
+  gap: clamp(14px, 2vw, 24px);
   margin-left: auto;
   font:
     400 15px/1.6 Audiowide,
@@ -260,7 +260,7 @@ aside a {
 button:disabled {
   opacity: 0.45;
 }
-@media (max-width: 740px) {
+@media (max-width: 900px) {
   header {
     flex-wrap: wrap;
     height: auto;
@@ -273,6 +273,17 @@ button:disabled {
     justify-content: space-between;
     gap: 8px;
   }
+}
+@media (max-width: 520px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+    font-size: 14px;
+  }
+  nav a { padding: 4px 0; }
+}
+@media (max-width: 740px) {
   section {
     grid-template-columns: 1fr;
     padding: 48px 0;
