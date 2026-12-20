@@ -1,0 +1,103 @@
+---
+title: "Your first skills.sh review in Claude Code"
+category: Developer tools
+series: Agent workflows
+date: "2026-12-20"
+description: "Find a skill, inspect its instructions, and see whether it catches an accessibility bug in three lines of HTML."
+---
+
+When I review a navigation change, I want to know whether the active page is obvious, whether I can reach every link with a keyboard, and whether a screen reader can tell me what an icon does. I could type that checklist into Claude Code every time. I'd rather keep the review procedure somewhere I can read it, share it, and change it.
+
+That's what an **agent skill** gives me. It's a folder with a `SKILL.md` file. A short description tells Claude when the skill might help. The rest tells it how to do the work. A skill can also bring along reference material, templates, or scripts. [Claude Code loads the instructions when the skill is used](https://code.claude.com/docs/en/skills).
+
+[skills.sh](https://skills.sh/) is a directory for finding those folders. The `skills` command installs them. Claude Code reads them and does the work in your project. You can try the whole loop with one HTML file and a bug you already know is there.
+
+## Find one skill worth trying
+
+Search skills.sh for [web-design-guidelines](https://skills.sh/vercel-labs/agent-skills/web-design-guidelines). Look for the one from `vercel-labs/agent-skills`. Several repositories can offer a skill with the same name. The owner and repository tell you whose instructions you're about to use.
+
+The site ranks skills using [installation activity](https://skills.sh/docs). I use that to find candidates. To decide whether to install one, I read the source and check the [audit results](https://skills.sh/audits). Pay particular attention to commands that run scripts, send files elsewhere, or need credentials.
+
+Here's why I read past the summary. When I checked this listing, the overview said the skill fetched fresh rules before each review. The [actual instructions I installed](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/web-design-guidelines/SKILL.md) told Claude to read a [bundled checklist](https://github.com/vercel-labs/agent-skills/blob/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/web-design-guidelines/references/command.md) and skip the network request. That difference matters when you want two reviewers to use the same rules.
+
+## Install it in a scratch project
+
+You'll need [Claude Code](https://code.claude.com/docs/en/quickstart) set up, Git, and Node.js with npm. Run these commands in a terminal using Bash or Zsh. `npx` runs the CLI without a global install. I'm using version `1.11.0` so you can follow along with the version I tested.
+
+```bash
+mkdir skills-review-demo
+cd skills-review-demo
+git init
+npx skills@1.11.0 add vercel-labs/agent-skills --list
+```
+
+That last command lists the repository's skills without installing them. Pick just the UI review skill and keep it in this project.
+
+```bash
+npx skills@1.11.0 add vercel-labs/agent-skills \
+  --skill web-design-guidelines \
+  --agent claude-code --project
+```
+
+Review the destination and confirm the prompts. `--skill` selects the checklist, `--agent` selects Claude Code, and `--project` keeps the experiment local to this directory. Save `--global` for procedures you want available across projects.
+
+```bash
+npx skills@1.11.0 list --agent claude-code
+cat .claude/skills/web-design-guidelines/SKILL.md
+```
+
+Check that the list shows `web-design-guidelines` under Claude Code. Read the file before you launch Claude. The `@1.11.0` in these commands pins the installer version. The repository can still change, so check `skills-lock.json` for the exact revision you received.
+
+## Give Claude a bug you can verify
+
+Save these three lines as `search.html` in the same folder. The button looks like a search control, but its only content is hidden from screen readers.
+
+```html
+<button type="button">
+  <span aria-hidden="true">🔍</span>
+</button>
+```
+
+Run `claude` from the project directory. Inside Claude Code, type `/skills` to check that the skill is available. Then enter this as a separate message.
+
+```text
+/web-design-guidelines search.html
+```
+
+Look for a finding on line 1 about the button's missing accessible name. The exact wording can vary. If Claude only comments on formatting, ask it which checklist it used and what name the button exposes to assistive technology.
+
+Now change the opening tag yourself and run the same review again.
+
+```html
+<button type="button" aria-label="Search">
+```
+
+The missing-name finding should disappear. Other findings may remain. You can verify the fix independently in your browser's accessibility inspector. Select the button and look for the computed name **Search**. [MDN explains how the label supplies that name](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label).
+
+That's the test I care about. Can the review distinguish the broken version from the fixed one?
+
+## Use it on your own code
+
+For a real review, I start with an explicit slash command so I know which checklist I requested. Claude can also pick a skill from its description. Try asking, “Review search.html for accessibility issues using the Web Interface Guidelines. Report findings only.” If you want the skill in another repository, install it there too.
+
+I keep a [personal-brand skill](https://github.com/johnbuhay/agent-skills/blob/main/skills/personal-brand/SKILL.md) for a narrower problem. My portfolio, Skills directory, and Charts directory live in separate repositories. When I move About next to Home, I want the links to stay in the same place as you switch sites. A general UI checklist can catch an unnamed button. It takes project knowledge to know which three headers to compare.
+
+You can see what I keep in that repository without installing anything.
+
+```bash
+npx skills@1.11.0 add johnbuhay/agent-skills --list
+```
+
+If the command is missing, compare `pwd` in your terminal with the directory where you started Claude. Check the installed file and start a fresh Claude Code session in the demo folder. A successful CLI install tells you the files arrived. The slash menu tells you whether Claude found them.
+
+## Keep it or remove it
+
+For a team, review the skill files and lockfile together before sharing them. A checklist change can change the outcome of a code review. Give it the same attention you'd give a linter configuration.
+
+If you're finished with the demo, exit Claude Code and run this in the demo directory.
+
+```bash
+npx skills@1.11.0 remove web-design-guidelines --agent claude-code
+```
+
+For your next skill, start with a review comment you've written three times. Search for that task on [skills.sh](https://skills.sh/), read the procedure, and try it on a mistake you know how to fix. You'll learn more from that one comparison than from the install count.

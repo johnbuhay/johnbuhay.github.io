@@ -255,3 +255,8 @@ section h1 {
   font-size: clamp(38px, 7vw, 78px);
   letter-spacing: -0.055em;
 }
+
+article p strong {
+  display: inline;
+  margin: 0;
+}

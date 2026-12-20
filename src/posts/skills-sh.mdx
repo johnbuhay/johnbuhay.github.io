@@ -1,0 +1,86 @@
+---
+title: "How to find and use an Agent Skill from https://skills.sh"
+category: Developer tools
+series: Agent workflows
+date: "2026-12-20"
+description: "Search the directory from your terminal, install a skill, and use it to review a button with Claude Code."
+---
+
+[skills.sh](https://skills.sh/) is a public directory where people can freely discover, use, and share **agent skills**. A skill is a set of instructions an AI assistant can follow to do a specific job.
+
+For example, the `web-design-guidelines` skill gives Claude Code a checklist for reviewing websites. Let's use it to find a button that a screen reader can't identify.
+
+You'll need [Claude Code](https://code.claude.com/docs/en/quickstart), [Node.js](https://nodejs.org/) with npm, and Git. Run the terminal commands below in Bash or Zsh. The `npx` command comes with npm and runs the `skills` tool.
+
+## 1. Search the directory
+
+On [skills.sh](https://skills.sh/), search for `web-design-guidelines`. You can also search the same directory from your terminal.
+
+```bash
+npx skills find web-design-guidelines
+```
+
+If npm asks to install the `skills` tool, confirm to continue. Look for this result in the list.
+
+```text
+vercel-labs/agent-skills@web-design-guidelines
+```
+
+The part before `@` is the GitHub repository. The part after it is the skill name. Check both because different authors can use the same name.
+
+Open the [skill page](https://skills.sh/vercel-labs/agent-skills/web-design-guidelines) to see what it does, who published it, and how to install it. Read the linked instructions before installing. Some skills ask your assistant to run scripts or send data to other services.
+
+## 2. Install the skill for Claude Code
+
+In your terminal, create a practice folder and install the skill there.
+
+```bash
+mkdir skills-demo
+cd skills-demo
+git init
+npx skills add vercel-labs/agent-skills \
+  --skill web-design-guidelines \
+  --agent claude-code --project
+```
+
+Confirm the installation when prompted. This command selects one skill, makes it available to Claude Code, and limits the installation to this project.
+
+## 3. Run your first review
+
+In the same terminal, create a sample file and start Claude Code.
+
+```bash
+cat > search.html <<'HTML'
+<button type="button">
+  <span aria-hidden="true">🔍</span>
+</button>
+HTML
+claude
+```
+
+**Inside Claude Code**, enter this command.
+
+```text
+/web-design-guidelines search.html
+```
+
+Look for a warning about a missing **accessible name**. A sighted user sees a magnifying glass. The `aria-hidden` attribute hides that icon from screen readers, leaving them with a button and no description of what it does.
+
+Now send Claude this message.
+
+```text
+Add aria-label="Search" to the button in search.html.
+Leave the rest of the file unchanged.
+```
+
+Run `/web-design-guidelines search.html` again. The missing-name warning should be gone because a screen reader can now announce “Search, button.”
+
+If Claude doesn't recognize the command, type `/skills` to check whether it found the skill. If it's missing, exit Claude and run `npx skills list --agent claude-code` from `skills-demo`. Confirm the skill is listed, then restart Claude in that folder.
+
+## 4. Share the skill
+
+Send a teammate the [skills.sh listing](https://skills.sh/vercel-labs/agent-skills/web-design-guidelines) and a short example of how you used it.
+
+> I used this skill to catch an unlabeled search button. After installing it for Claude Code, run `/web-design-guidelines search.html` with the name of your own HTML file.
+
+To find another skill, replace the search term. For example, try `npx skills find testing` to explore skills for all kinds of purposes.
