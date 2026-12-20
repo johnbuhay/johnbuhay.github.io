@@ -127,7 +127,9 @@ section {
   display: grid;
   grid-template-columns: 55% 45%;
   align-items: center;
-  padding: 82px 0;
+  padding: 66px 0 128px;
+  position: relative;
+  isolation: isolate;
 }
 small,
 h2 a,
@@ -176,13 +178,6 @@ p {
   background: var(--bg-surface);
   color: inherit;
   border-color: var(--border-strong);
-}
-.disks {
-  width: 94%;
-  justify-self: end;
-  filter: drop-shadow(
-    0 16px 18px color-mix(in srgb, var(--accent-purple) 17%, transparent)
-  );
 }
 section {
   background: radial-gradient(
@@ -286,12 +281,8 @@ button:disabled {
 @media (max-width: 740px) {
   section {
     grid-template-columns: 1fr;
-    padding: 48px 0;
-    gap: 32px;
-  }
-  .disks {
-    max-width: 340px;
-    justify-self: center;
+    padding: 38px 0 min(77%, 335px);
+    gap: 24px;
   }
   .row > small {
     display: none;

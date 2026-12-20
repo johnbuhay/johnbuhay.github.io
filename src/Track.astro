@@ -1,0 +1,54 @@
+---
+// World Athletics Facilities Manual §2.2.1.6, table 2.2.1.6a.
+// All lengths in metres. The outside lane line is included in the lane width.
+const stagger = [0, 7.037, 14.703, 22.368, 30.034, 37.699, 45.365, 53.030];
+const kerb = 36.5;
+const width = 1.22;
+const paint = 0.05;
+const lanes = stagger.map((distance, i) => {
+  const inside = kerb + i * width;
+  const measurement = inside + (i === 0 ? 0.30 : 0.20);
+  const angle = distance / measurement * 180 / Math.PI;
+  return { number: i + 1, inside, angle };
+});
+---
+<div class="track" aria-hidden="true">
+  <svg viewBox="0 0 1024 508" fill="none">
+    <g transform="translate(187 -75) rotate(-15) scale(16.2)">
+      {Array.from({length:9}, (_,i) => {
+        const r = kerb + i * width - paint / 2;
+        return <path d={`M-40 ${r}H0A${r} ${r} 0 0 0 ${r} 0`} stroke="currentColor" stroke-width={paint} />;
+      })}
+      {lanes.map(({number,inside,angle}) => (
+        <g transform={`rotate(${-angle})`} fill="currentColor" class="start">
+          <rect x="0" y={inside} width={paint} height={width} />
+          <text transform={`translate(-0.86 ${inside+(width-paint)/2}) rotate(90)`} text-anchor="middle" dominant-baseline="central">{number}</text>
+        </g>
+      ))}
+    </g>
+  </svg>
+</div>
+<style>
+  .track {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--accent-teal);
+    mask-image: linear-gradient(to right, transparent, #0002 30%, black 55%);
+  }
+  svg {
+    position:absolute;
+    width:100%;
+    bottom:0;
+    mask-image:linear-gradient(transparent,black 4%,black 93%,transparent);
+    opacity:.58;
+  }
+  .start {color:var(--text-primary)}
+  text {font:700 .88px "JetBrains Mono Variable",monospace}
+  @media(max-width:740px){
+    .track {mask-image:linear-gradient(transparent 40%,black 75%)}
+    svg {width:min(175%,750px);right:-5%;opacity:.62}
+  }
+</style>
