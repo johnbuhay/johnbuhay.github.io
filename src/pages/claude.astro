@@ -1,0 +1,222 @@
+---
+import Layout from "../Layout.astro";
+
+const sections = [
+  ["plugin", "Plugins"],
+  ["agent", "Agents"],
+  ["skill", "Skills"],
+];
+---
+
+<Layout
+  title="Claude Code plugins"
+  slug="claude"
+  description="Plugins, agents and skills for Claude Code, published from johnbuhay/agent-skills."
+>
+  <div class="catalog">
+    <h1>Plugins</h1>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search" aria-label="Search plugins, agents and skills" />
+      <div class="tabs" role="group" aria-label="Filter by type">
+        {[["", "All"], ...sections].map(([kind, label]) => (
+          <button type="button" data-kind={kind} aria-pressed={kind === "" ? "true" : "false"}>{label}</button>
+        ))}
+      </div>
+      <button type="button" id="add">Add</button>
+    </div>
+    <p id="status" role="status">Loading the catalog…</p>
+    <noscript><p>This page needs JavaScript. <a href="https://github.com/johnbuhay/agent-skills">Browse the repository</a>.</p></noscript>
+    {sections.map(([kind, label]) => (
+      <section data-section={kind} hidden>
+        <h2>{label}</h2>
+        <ul></ul>
+      </section>
+    ))}
+    <dialog id="details" aria-labelledby="details-name">
+      <h2 id="details-name"></h2>
+      <p class="meta"></p>
+      <p class="description"></p>
+      <div class="commands"></div>
+      <div class="actions">
+        <a class="source" target="_blank" rel="noopener">View source ↗</a>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+    </dialog>
+  </div>
+</Layout>
+
+<script>
+  import { loadCatalog, type Catalog, type Item } from "../claude/catalog";
+
+  const $ = <T extends Element>(selector: string, root: ParentNode = document) =>
+    root.querySelector<T>(selector)!;
+  const search = $<HTMLInputElement>("#search");
+  const status = $<HTMLElement>("#status");
+  const dialog = $<HTMLDialogElement>("#details");
+  const tabs = document.querySelectorAll<HTMLButtonElement>(".tabs button");
+  let catalog: Catalog | undefined;
+  let kind = "";
+
+  // Everything from the repository is set as text, never as HTML.
+  function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = "", className = "") {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    node.className = className;
+    return node;
+  }
+
+  function command(text: string) {
+    const row = element("div", "", "command");
+    const button = element("button", "Copy");
+    button.type = "button";
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select and copy";
+      }
+    };
+    row.append(element("code", text), button);
+    return row;
+  }
+
+  function show(name: string, meta: string, description: string, commands: string[], url: string) {
+    $("#details-name", dialog).textContent = name;
+    $(".meta", dialog).textContent = meta;
+    $(".description", dialog).textContent = description;
+    $(".commands", dialog).replaceChildren(...commands.map(command));
+    $<HTMLAnchorElement>(".source", dialog).href = url;
+    dialog.showModal();
+  }
+
+  function row(item: Item) {
+    const button = element("button", "", "item");
+    button.type = "button";
+    const icon = element("span", item.name.slice(0, 1).toUpperCase(), `icon ${item.kind}`);
+    icon.setAttribute("aria-hidden", "true");
+    const text = element("span", "", "text");
+    text.append(
+      element("strong", item.name),
+      element("span", item.description, "summary"),
+      element("span", item.meta.join(" · "), "meta"),
+    );
+    button.append(icon, text);
+    button.onclick = () =>
+      show(
+        item.name,
+        item.meta.join(" · "),
+        item.description,
+        item.install ? [catalog!.addCommand, item.install] : [],
+        item.url,
+      );
+    const li = element("li");
+    li.append(button);
+    return li;
+  }
+
+  function render() {
+    if (!catalog) return;
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const section of document.querySelectorAll<HTMLElement>("[data-section]")) {
+      const items = catalog.items.filter((item) => {
+        const haystack = `${item.name} ${item.description} ${item.meta.join(" ")}`.toLowerCase();
+        return (
+          item.kind === section.dataset.section &&
+          (!kind || item.kind === kind) &&
+          words.every((word) => haystack.includes(word))
+        );
+      });
+      section.hidden = !items.length;
+      $("ul", section).replaceChildren(...items.map(row));
+      shown += items.length;
+    }
+    status.textContent = catalog.warning ?? (shown ? "" : "Nothing matches.");
+  }
+
+  search.addEventListener("input", render);
+  for (const tab of tabs) {
+    tab.onclick = () => {
+      kind = tab.dataset.kind!;
+      for (const other of tabs) other.setAttribute("aria-pressed", String(other === tab));
+      render();
+    };
+  }
+  $<HTMLButtonElement>("#add").onclick = () =>
+    show(
+      "Add this marketplace",
+      catalog?.marketplace ?? "",
+      "Run this in Claude Code, then install a plugin from the list.",
+      [catalog?.addCommand ?? "/plugin marketplace add johnbuhay/agent-skills"],
+      "https://github.com/johnbuhay/agent-skills",
+    );
+
+  loadCatalog()
+    .then((loaded) => {
+      catalog = loaded;
+      render();
+    })
+    .catch(() => {
+      status.textContent = "The catalog could not be loaded. Try again later.";
+    });
+</script>
+
+<style is:global>
+  /* Global because rows are created by script. Scoped to .catalog. */
+  .catalog { padding-block: 24px 48px; }
+  .catalog span { color: inherit; }
+  /* Undo the site's two-column hero styling for sections. */
+  .catalog section { display: block; padding: 0; background: none; isolation: auto; }
+  .catalog h1 { margin: 24px 0; }
+  .catalog h2 { display: block; font-size: 18px; margin: 32px 0 8px; }
+  .catalog button { font: inherit; color: var(--text-primary); cursor: pointer; margin: 0; box-shadow: none; }
+  .catalog .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .catalog #search {
+    flex: 1 1 240px; min-height: 44px; padding: 0 16px; font: inherit; color: var(--text-primary);
+    background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 10px;
+  }
+  .catalog .tabs { display: flex; padding: 3px; gap: 2px; background: var(--bg-surface); border-radius: 10px; }
+  .catalog .tabs button { border: 1px solid transparent; background: none; padding: 6px 14px; border-radius: 8px; }
+  .catalog .tabs button[aria-pressed="true"] { background: var(--bg-canvas); border-color: var(--border-subtle); }
+  .catalog #add {
+    min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px;
+    background: var(--text-primary); color: var(--bg-canvas);
+  }
+  .catalog #status:empty { display: none; }
+  .catalog ul {
+    list-style: none; margin: 0; padding: 0; display: grid; column-gap: 48px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  }
+  .catalog li { min-width: 0; border-bottom: 1px solid var(--border-subtle); }
+  .catalog .item {
+    display: flex; gap: 16px; width: 100%; padding: 14px 4px; text-align: left;
+    justify-content: flex-start; align-items: center; background: none; border: 0; border-radius: 8px;
+  }
+  .catalog .item:hover { background: var(--bg-surface-hover); }
+  .catalog .icon {
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px;
+    border: 1px solid var(--border-subtle); background: var(--bg-surface); font-weight: 700;
+  }
+  .catalog .icon.plugin { color: var(--accent-teal); }
+  .catalog .icon.agent { color: var(--accent-purple); }
+  .catalog .icon.skill { color: var(--accent-pink); }
+  .catalog .text { display: grid; min-width: 0; line-height: 1.5; }
+  .catalog .summary, .catalog .meta { color: var(--text-secondary); font-size: 14px; }
+  .catalog .summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .catalog dialog {
+    width: min(640px, calc(100% - 32px)); padding: 24px; border-radius: 12px;
+    border: 1px solid var(--border-subtle); background: var(--bg-canvas); color: var(--text-primary);
+  }
+  .catalog dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+  .catalog dialog h2 { margin: 0; }
+  .catalog .command { display: flex; gap: 8px; margin-block: 8px; align-items: center; }
+  .catalog .command code {
+    flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 8px 12px;
+    background: var(--bg-surface); border-radius: 8px; font: 13px "JetBrains Mono Variable", monospace;
+  }
+  .catalog .command button, .catalog .actions button {
+    padding: 6px 14px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px;
+  }
+  .catalog .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+</style>

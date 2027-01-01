@@ -6,6 +6,7 @@ export function getStaticPaths() {
       title,
       slug: title.toLowerCase(),
     })),
+    { title: "Claude Code plugins", slug: "claude" },
     ...posts,
   ].map(({ slug, title }) => ({ params: { slug }, props: { title } }));
 }
