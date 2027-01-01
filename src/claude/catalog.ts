@@ -16,6 +16,8 @@ export interface Item {
   description: string;
   /** Short facts shown under the description. */
   meta: string[];
+  /** Categories of the plugin the item belongs to. */
+  categories: string[];
   url: string;
   install?: string;
 }
@@ -30,12 +32,13 @@ export interface Catalog {
 
 interface Marketplace {
   name: string;
-  plugins: { name: string; source: unknown; description?: string }[];
+  plugins: { name: string; source: unknown; description?: string; category?: string }[];
 }
 
 interface Manifest {
   description?: string;
   version?: string;
+  keywords?: string[];
   author?: { name?: string };
 }
 
@@ -69,7 +72,7 @@ async function listFiles(): Promise<string[]> {
 async function component(
   path: string,
   kind: "agent" | "skill",
-  plugin: string | undefined,
+  plugin: string,
   marketplace: string,
 ): Promise<Item> {
   const data = frontmatter(await (await get(raw + path)).text());
@@ -81,11 +84,12 @@ async function component(
     description: String(data.description ?? "").trim(),
     meta: [
       kind === "agent" ? "Agent" : "Skill",
-      plugin ? `In ${plugin}` : "Standalone",
+      `In ${plugin}`,
       ...(preloads.length ? [`Preloads ${preloads.join(", ")}`] : []),
     ],
+    categories: [],
     url: blob + path,
-    install: plugin ? `/plugin install ${plugin}@${marketplace}` : undefined,
+    install: `/plugin install ${plugin}@${marketplace}`,
   };
 }
 
@@ -99,17 +103,16 @@ export async function loadCatalog(): Promise<Catalog> {
     warning = "Agents and skills could not be listed (GitHub may be rate limiting). Try again later.";
   }
 
-  // Each source yields [path, kind, plugin] for the agents and skills below root.
-  const found: [string, "agent" | "skill", string | undefined][] = [];
-  const scan = (root: string, plugin?: string) => {
+  // Only what a marketplace entry leads to is listed: [path, kind, plugin].
+  const found: [string, "agent" | "skill", string][] = [];
+  const scan = (root: string, plugin: string) => {
     for (const path of files) {
       if (!path.startsWith(root)) continue;
       const rest = path.slice(root.length);
       if (/^skills\/[^/]+\/SKILL\.md$/.test(rest)) found.push([path, "skill", plugin]);
-      else if (plugin && /^agents\/[^/]+\.md$/.test(rest)) found.push([path, "agent", plugin]);
+      else if (/^agents\/[^/]+\.md$/.test(rest)) found.push([path, "agent", plugin]);
     }
   };
-  scan("");
 
   const plugins = await Promise.all(
     market.plugins.map(async (entry): Promise<Item> => {
@@ -129,8 +132,11 @@ export async function loadCatalog(): Promise<Catalog> {
       }
       const count = (kind: string) => found.filter((f) => f[1] === kind && f[2] === entry.name).length;
       const plural = (n: number, word: string) => (n ? [`${n} ${word}${n > 1 ? "s" : ""}`] : []);
+      // A marketplace category wins; until one is set, the keywords stand in.
+      const categories = entry.category ? [entry.category] : (manifest.keywords ?? []);
       return {
         kind: "plugin",
+        categories,
         name: entry.name,
         description: manifest.description ?? entry.description ?? "",
         meta: [
@@ -146,8 +152,12 @@ export async function loadCatalog(): Promise<Catalog> {
     }),
   );
 
+  const categoriesOf = new Map(plugins.map((p) => [p.name, p.categories]));
   const components = await Promise.allSettled(
-    found.map(([path, kind, plugin]) => component(path, kind, plugin, market.name)),
+    found.map(async ([path, kind, plugin]) => ({
+      ...(await component(path, kind, plugin, market.name)),
+      categories: categoriesOf.get(plugin) ?? [],
+    })),
   );
   if (components.some((c) => c.status === "rejected")) {
     warning ??= "Some agents or skills could not be loaded.";
